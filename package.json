@@ -1,0 +1,9 @@
+{
+  "name": "speed-infographic",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive infographic: how much time you really save by driving faster than 130 km/h on a motorway, and how slowly a speeding car passes you.",
+  "scripts": {
+    "icon": "node tools/make-icon.js"
+  }
+}

@@ -1,0 +1,52 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Stamp version
+        run: |
+          base=$(node -p "require('./package.json').version")
+          if git tag --points-at HEAD | grep -qx "v$base"; then
+            version="$base"
+          else
+            version="$base-dev+$(git rev-parse --short HEAD)"
+          fi
+          echo "Version: $version"
+          mkdir _site
+          cp index.html icon.png health.json _site/
+          sed -i "s/__APP_VERSION__/$version/g" _site/index.html _site/health.json
+          grep -q "__APP_VERSION__" _site/index.html _site/health.json && { echo "Version placeholder left in output"; exit 1; } || true
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

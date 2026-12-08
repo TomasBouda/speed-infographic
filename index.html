@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kolik ušetříš rychlostí</title>
+<meta name="claude:search" content="Interaktivní infografika o tom, kolik času ušetří řidič, když na dálnici jede rychleji než 130 km/h, například 150 km/h. Dvě auta závodí po trase vedle sebe, srovnání ukazuje čas, brzdnou dráhu a energii nárazu. Druhá animace ukazuje pohled shora, jak pomalu tě předjíždí rychlejší auto, když jedeš 130, a 3D pohled z místa řidiče se zrcátky. Kalkulačka úspory času a relativní rychlosti.">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday explainer with a sober, numbers-first tone
+   IDEA a motorway: asphalt, lane markings, green direction signs, round speed-limit signs
+   PICTURE two cars racing the same trip lane by lane; then a top-down lane where a faster car crawls past you
+   COLOUR asphalt #2a2d31 band, motorway green #00704a band, white ground, signal red #e30613 for the speeder
+   TYPE Barlow Condensed (road-sign lettering) + Barlow
+   LAYOUT title across the top, race strip full width under it, controls below; phone stacks title, strip, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111315);--ink:light-dark(#15181b,#eceef0);--mute:light-dark(#5b6168,#a3a9b0);--rule:light-dark(#dfe2e5,#2c3035);--asph:#2a2d31;--asph2:#3a3e44;--green:#00704a;--green2:#005c3d;--red:#e30613;--lim:light-dark(#00704a,#3fbf86);--fast:light-dark(#e30613,#ff4d4d);--panel:light-dark(#f3f5f4,#1a1d20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(30px,3.6vw,42px)}
+p{margin:.4em 0 0;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.road{background:var(--asph);color:#f2f3f4}
+.road p{color:#c5cad0}
+.sign{background:var(--green);color:#fff}
+.sign p{color:#dbeee5}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px 40px;align-items:end}
+.hero{text-align:right}
+.hero .big{font-size:clamp(54px,8vw,92px);color:#fff;white-space:nowrap}
+.hero .lbl{color:#c5cad0;font-size:16px}
+.fig{position:relative;min-height:240px;margin-top:22px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Barlow,sans-serif;font-size:14px;paint-order:stroke;stroke-linejoin:round}
+.ctl{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;margin-top:18px}
+.ctl label{font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:#fff;color:var(--asph);border-color:#fff}
+.sign .chip[aria-pressed=true]{color:var(--green)}
+.chip:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #ffd400;outline-offset:2px}
+.rng{display:flex;align-items:center;gap:12px;flex:1 1 280px}
+.rng output{font:700 26px "Barlow Condensed",sans-serif;white-space:nowrap;min-width:4.2em}
+input[type=range]{flex:1;height:44px;accent-color:var(--red);background:transparent}
+input[type=number]{font:16px Barlow,sans-serif;width:6.5em;min-height:44px;padding:0 10px;border-radius:8px;border:2px solid #8a9096;background:#fff;color:#15181b}
+.play{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:0;background:#ffd400;color:#15181b;cursor:pointer}
+.cmp{display:grid;gap:0}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:8px 24px;padding:16px 0;border-top:1px solid var(--rule);align-items:center}
+.row:last-child{border-bottom:1px solid var(--rule)}
+.row b{font-weight:600}
+.row small{display:block;color:var(--mute);font-size:14px;line-height:1.35}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:3.2em minmax(0,1fr) 8em;gap:10px;align-items:center}
+.bar i{display:block;height:22px;border-radius:3px;background:var(--lim)}
+.bar.f i{background:var(--fast)}
+.bar span{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;font-weight:600}
+.lim{display:inline-grid;place-items:center;width:2.6em;height:2.6em;border-radius:50%;border:4px solid var(--red);background:#fff;color:#111;font:700 15px "Barlow Condensed",sans-serif}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;margin-top:24px}
+.stat{font:700 clamp(40px,6vw,64px) "Barlow Condensed",sans-serif;line-height:1;white-space:nowrap}
+.note{font-size:14px;color:var(--mute);margin-top:18px}
+.sign .note{color:#cfe7dc}
+.scroll{overflow-x:auto;margin-top:20px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th{font-weight:600;font-size:14px;color:var(--mute);vertical-align:bottom;white-space:normal}
+th:first-child,td:first-child{text-align:left}
+tr.me td{background:var(--panel);font-weight:600}
+.fig.pov{min-height:0;aspect-ratio:16/9;max-height:600px;border-radius:10px;overflow:hidden;background:#1c1f23}
+.fig.pov>canvas{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:600px){.fig.pov{aspect-ratio:4/3;min-height:0}}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.hero{text-align:left}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:2.8em minmax(0,1fr) 6.6em}table{font-size:13px}th,td{padding:6px 5px}.fig{min-height:210px}}
+.foot{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
+.theme{display:flex;gap:6px;align-items:center}
+.theme button{font:500 14px Barlow,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
+.theme button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.theme button:focus-visible{outline:3px solid #ffd400;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<section class="band road">
+ <div class="in">
+  <div class="top">
+   <div>
+    <h1 id="title">Na 100 km ušetříš rychlostí 150 jen 6 minut</h1>
+    <p id="lead">Dvě auta vyjedou ve stejnou chvíli. Jedno drží limit 130 km/h, druhé jede rychleji a celou cestu bez zdržení. Takhle vypadá jejich náskok v cíli.</p>
+   </div>
+   <div class="hero" aria-live="polite">
+    <div class="big" id="saved">6 min 9 s</div>
+    <div class="lbl" id="savedLbl">ušetřeno na 100 km</div>
+   </div>
+  </div>
+  <div class="fig" id="raceFig"><svg id="race" role="img" aria-label="Závod dvou aut po trase"></svg></div>
+  <div class="ctl">
+   <div class="rng"><label for="vFast">Rychlejší auto</label><input id="vFast" type="range" min="135" max="220" step="5" value="150"><output id="vFastOut" for="vFast">150 km/h</output></div>
+   <div class="chips" id="dist" role="group" aria-label="Délka trasy">
+    <button class="chip" data-d="30">30 km</button>
+    <button class="chip" data-d="100" aria-pressed="true">100 km</button>
+    <button class="chip" data-d="200">Praha → Brno ≈ 200 km</button>
+    <button class="chip" data-d="360">Praha → Ostrava ≈ 360 km</button>
+   </div>
+   <button class="play" id="replay">Spustit znovu</button>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="in">
+  <h2 id="cmpTitle">130 a 150 vedle sebe</h2>
+  <p id="cmpLead">Čas roste s rychlostí jen nepřímo úměrně, energie a brzdná dráha s její druhou mocninou. Proto je úspora malá a riziko velké.</p>
+  <div class="cmp" id="cmp" style="margin-top:22px"></div>
+  <p class="note">Brzdná dráha: reakce 1 s a plné brzdění 8 m/s² na suché silnici. Na mokru je delší a rozdíl ještě větší. Úspora času platí jen tehdy, když opravdu jedeš celou trasu stálou rychlostí bez kolon, zúžení a omezení; ve skutečnosti bývá menší.</p>
+ </div>
+</section>
+
+<section class="band sign">
+ <div class="in">
+  <div class="top">
+   <div>
+    <h2 id="passTitle">Auto na 150 tě míjí celých 18 sekund</h2>
+    <p id="passLead">Když jedeš 130, rychlejší auto se k tobě přibližuje jen rozdílem rychlostí. Pohled shora, kamera jede s tebou, čas běží skutečně. Patníky u krajnice stojí po 50 m.</p>
+   </div>
+   <div class="hero" aria-live="polite">
+    <div class="big" id="passSec">18,0 s</div>
+    <div class="lbl" id="passLbl" style="color:#dbeee5">od 50 m za tebou po 50 m před tebou</div>
+   </div>
+  </div>
+  <div class="fig" id="passFig" style="min-height:260px"><svg id="pass" role="img" aria-label="Pohled shora na dálnici, rychlejší auto předjíždí"></svg></div>
+  <div class="ctl">
+   <div class="chips" id="me" role="group" aria-label="Moje rychlost">
+    <span style="font-weight:600;align-self:center">Já jedu</span>
+    <button class="chip" data-v="0">stojím</button>
+    <button class="chip" data-v="90">90 (kamion)</button>
+    <button class="chip" data-v="130" aria-pressed="true">130</button>
+   </div>
+   <div class="rng"><label for="vOther">Druhé auto</label><input id="vOther" type="range" min="135" max="230" step="5" value="150"><output id="vOtherOut" for="vOther">150 km/h</output></div>
+   <button class="play" id="pause">Pozastavit</button>
+  </div>
+  <div class="cols">
+   <div><div class="stat" id="relV">20 km/h</div><p id="relTxt">Vůči tobě se pohybuje jako cyklista.</p></div>
+   <div><div class="stat" id="clock">0,0 s</div><p>Stopky aktuálního předjetí. Mezi 50 m za tebou a 50 m před tebou je auto vidět v zrcátku a pak přes čelní sklo.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band road">
+ <div class="in">
+  <h2 id="povTitle">Výhled z auta: tak tě míjí auto na 200</h2>
+  <p id="povLead">Jedeš 130 a díváš se dopředu. Sleduj zpětné zrcátko nahoře a boční zrcátko vlevo dole. Čas běží skutečně.</p>
+  <div class="fig pov" id="povFig"><canvas id="pov3" aria-hidden="true"></canvas><canvas id="povUi" role="img" aria-label="Pohled z místa řidiče, rychlé auto se blíží ve zrcátkách a předjíždí"></canvas></div>
+  <div class="ctl">
+   <div class="chips" id="cvc" role="group" aria-label="Rychlost předjíždějícího auta">
+    <span style="font-weight:600;align-self:center">Předjíždí tě rychlostí</span>
+    <button class="chip" data-v="150">150</button>
+    <button class="chip" data-v="170">170</button>
+    <button class="chip" data-v="200">200</button>
+    <button class="chip" data-v="230">230</button>
+   </div>
+   <button class="play" id="povPause">Pozastavit</button>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="in">
+  <h2>Všechny rychlosti v jedné tabulce</h2>
+  <p id="tblLead">Úspora proti 130 km/h, brzdná dráha a jak dlouho trvá předjet auto, které jede 130.</p>
+  <div class="scroll"><table id="tbl"></table></div>
+  <p class="note">Výpočty jsou čistá fyzika při stálé rychlosti: čas = vzdálenost / rychlost, energie a odpor vzduchu rostou s v², výkon na odpor vzduchu s v³. Brzdná dráha s reakcí 1 s a zpomalením 8 m/s².</p>
+ </div>
+</section>
+
+<footer class="band foot" style="padding-block:20px">
+ <span>Rychlost a čas na dálnici · <span id="ver">__APP_VERSION__</span> · <a href="https://github.com/TomasBouda/speed-infographic" style="color:inherit">GitHub</a></span>
+ <div class="theme" role="group" aria-label="Motiv"><span>Motiv</span><button data-t="system">Systém</button><button data-t="light">Světlý</button><button data-t="dark">Tmavý</button></div>
+</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="car" viewBox="0 0 48 22">
+  <rect x="2" y="3" width="46" height="18" rx="5" fill="#000" opacity=".28"/>
+  <rect x="0" y="1" width="46" height="18" rx="6" fill="currentColor"/>
+  <rect x="2" y="2" width="42" height="5" rx="3" fill="#fff" opacity=".22"/>
+  <path d="M28 3.5h6.5q3 0 3.5 6.5-.5 6.5-3.5 6.5H28z" fill="#1b2026" opacity=".85"/>
+  <path d="M8 4h5v12H8q-1.6-6 0-12z" fill="#1b2026" opacity=".8"/>
+  <rect x="14" y="4" width="13" height="12" rx="2" fill="#fff" opacity=".12"/>
+  <rect x="43" y="3" width="3" height="4" rx="1" fill="#fff6c8"/>
+  <rect x="43" y="13" width="3" height="4" rx="1" fill="#fff6c8"/>
+  <rect x="0" y="3" width="2" height="3.5" fill="#7a0a0a"/>
+  <rect x="0" y="13.5" width="2" height="3.5" fill="#7a0a0a"/>
+ </symbol>
+</svg>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const LIM=130, TR=1, DEC=8;
+const nf=(x,d=0)=>x.toLocaleString('cs-CZ',{minimumFractionDigits:d,maximumFractionDigits:d});
+const dur=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return h?`${h} h ${String(m).padStart(2,'0')} min`:m?`${m} min ${r} s`:`${r} s`};
+const clk=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(r).padStart(2,'0')};
+const stop=v=>{const ms=v/3.6;return ms*TR+ms*ms/(2*DEC)};
+const vAt=(v,d)=>{const ms=v/3.6,rd=ms*TR;if(d<=rd)return v;const v2=ms*ms-2*DEC*(d-rd);return v2>0?Math.sqrt(v2)*3.6:0};
+const passT=(dv)=>100/(dv/3.6);
+const rel=dv=>dv<=6?'jako chodec':dv<=12?'jako běžec':dv<=30?'jako cyklista':dv<=60?'jako auto ve městě':dv<=100?'jako auto na okresce':'jako auto na dálnici';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let st={v:150,d:100,me:130,o:150,cv:200};
+try{Object.assign(st,JSON.parse(localStorage.getItem('rychlost')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('rychlost',JSON.stringify(st))}catch(e){}};
+
+/* ---------- race ---------- */
+const race=$('race');let raceT0=0,raceRaf=0;
+const geo={};
+function drawRace(){
+ const W=race.clientWidth,H=race.clientHeight,narrow=W<520;
+ const L=narrow?52:72,R=narrow?20:36,tw=W-L-R,lh=Math.min(56,H*.24),y1=H*.2,y2=H*.58,cl=narrow?40:52;
+ Object.assign(geo,{L,tw,y1,y2,lh,cl});
+ const steps=[5,10,20,25,50,100],step=steps.find(s=>st.d/s<=(narrow?4:8))||100;
+ let ticks='';for(let k=0;k<=st.d+1e-9;k+=step){const x=L+k/st.d*tw;ticks+=`<line x1="${x}" x2="${x}" y1="${y2+lh/2+4}" y2="${y2+lh/2+10}" stroke="#8a9096"/><text x="${x}" y="${y2+lh/2+28}" text-anchor="middle" fill="#c5cad0" stroke="#2a2d31" stroke-width="4">${k} km</text>`}
+ const lane=(y,v,col)=>`<rect x="${L-6}" y="${y-lh/2}" width="${tw+12}" height="${lh}" fill="#3a3e44"/><line x1="${L}" x2="${L+tw}" y1="${y}" y2="${y}" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="14 22"/><g transform="translate(${L/2-2},${y})"><circle r="${narrow?18:22}" fill="#fff" stroke="#e30613" stroke-width="${narrow?4:5}"/><text text-anchor="middle" dy="5" fill="#111" stroke="none" style="font:700 ${narrow?15:18}px 'Barlow Condensed',sans-serif">${v}</text></g><use href="#car" id="${col}" width="${cl}" height="${cl*22/48}" y="${y-cl*11/48}" style="color:${col=='cS'?'#2fa36b':'#e30613'}"/><text id="${col}t" y="${y-lh/2-8}" fill="#fff" stroke="#2a2d31" stroke-width="4" style="font-weight:600"></text>`;
+ let flag='';for(let i=0;i<8;i++)for(let j=0;j<2;j++)flag+=`<rect x="${L+tw+j*5}" y="${y1-lh/2+i*((y2-y1+lh)/8)}" width="5" height="${(y2-y1+lh)/8}" fill="${(i+j)%2?'#111':'#fff'}"/>`;
+ race.innerHTML=ticks+lane(y1,LIM,'cS')+lane(y2,st.v,'cF')+flag;
+ paintRace(raceT0?performance.now()-raceT0:1e9);
+}
+function paintRace(ms){
+ const tF=st.d/st.v*3600,tS=st.d/LIM*3600,k=4500/tF;
+ const simT=ms/k;
+ for(const [id,v,t] of [['cS',LIM,tS],['cF',st.v,tF]]){
+  const e=$(id),tx=$(id+'t');if(!e)continue;
+  const p=Math.min(1,simT/t),x=geo.L+p*geo.tw-geo.cl;
+  e.setAttribute('x',Math.max(geo.L-geo.cl,x));
+  const done=p>=1,left=st.d-Math.min(st.d,v*simT/3600);
+  tx.textContent=done?`v cíli za ${dur(t)}`:simT>=tF&&id=='cS'?`ještě ${nf(left,1)} km do cíle`:clk(Math.min(simT,t));
+  const tw=tx.getComputedTextLength?tx.getComputedTextLength():0;
+  tx.setAttribute('x',Math.min(geo.L+geo.tw-tw,Math.max(geo.L-8,x)));
+ }
+ return simT<tS+1;
+}
+function runRace(){
+ cancelAnimationFrame(raceRaf);
+ if(reduce){raceT0=0;drawRace();return}
+ raceT0=performance.now();
+ const f=n=>{if(paintRace(n-raceT0))raceRaf=requestAnimationFrame(f)};raceRaf=requestAnimationFrame(f);
+}
+const raceRo=new ResizeObserver(drawRace);raceRo.observe(race);
+
+/* ---------- comparison ---------- */
+function renderTop(){
+ const tF=st.d/st.v*3600,tS=st.d/LIM*3600,sv=tS-tF;
+ $('vFast').value=st.v;$('vFastOut').textContent=st.v+' km/h';
+ for(const b of document.querySelectorAll('#dist .chip'))b.setAttribute('aria-pressed',+b.dataset.d===st.d);
+ $('saved').textContent=dur(sv);
+ $('savedLbl').textContent=`ušetřeno na ${st.d} km (${nf(sv/st.d,1)} s na každý km)`;
+ const minutes=Math.round(sv/60);
+ $('title').textContent=minutes>=1?`Na ${st.d} km ušetříš rychlostí ${st.v} jen ${dur(sv).replace(/ \d+ s$/,'')}`:`Na ${st.d} km ušetříš rychlostí ${st.v} jen ${Math.round(sv)} sekund`;
+ $('cmpTitle').textContent=`${LIM} a ${st.v} vedle sebe`;
+ const rows=[
+  ['Doba jízdy',`trasa ${st.d} km`,tS,tF,dur,'max'],
+  ['Za 1 minutu ujedeš','',LIM/60,st.v/60,x=>nf(x,2)+' km','max'],
+  ['Celková brzdná dráha','reakce 1 s + brzdění',stop(LIM),stop(st.v),x=>nf(x)+' m','max'],
+  ['Rychlost v místě, kde auto na 130 už stojí','stejná překážka, stejná reakce',0,vAt(st.v,stop(LIM)),x=>nf(x)+' km/h','abs:'+st.v],
+  ['Energie při nárazu','roste s druhou mocninou rychlosti',100,100*(st.v/LIM)**2,x=>nf(x)+' %','max'],
+  ['Výkon na odpor vzduchu','roste se třetí mocninou',100,100*(st.v/LIM)**3,x=>nf(x)+' %','max']
+ ];
+ $('cmp').innerHTML=rows.map(([n,s,a,b,f,sc])=>{const m=sc=='max'?Math.max(a,b):+sc.split(':')[1];return `<div class="row"><div><b>${n}</b><small>${s}</small></div><div class="bars"><div class="bar"><span class="lim">${LIM}</span><i style="width:${Math.max(.5,a/m*100)}%"></i><span>${f(a)}</span></div><div class="bar f"><span class="lim">${st.v}</span><i style="width:${Math.max(.5,b/m*100)}%"></i><span>${f(b)}</span></div></div></div>`}).join('');
+ renderTable();
+}
+function renderTable(){
+ const sp=[130,140,150,160,170,180,200,220];if(!sp.includes(st.v)){sp.push(st.v);sp.sort((a,b)=>a-b)}
+ $('tbl').innerHTML=`<thead><tr><th>Rychlost</th><th>Čas na 100 km</th><th>Úspora na 100 km</th><th>Úspora na ${st.d} km</th><th>Brzdná dráha</th><th>Kde 130 stojí, jedeš ještě</th><th>Energie nárazu</th><th>Předjetí auta na 130</th></tr></thead><tbody>`+
+ sp.map(v=>{const t=100/v*3600,s=100/LIM*3600-t,sd=st.d/LIM*3600-st.d/v*3600;return `<tr class="${v===st.v?'me':''}"><td>${v} km/h</td><td>${clk(t)}</td><td>${v===LIM?'—':dur(s)}</td><td>${v===LIM?'—':dur(sd)}</td><td>${nf(stop(v))} m</td><td>${v===LIM?'0 km/h':nf(vAt(v,stop(LIM)))+' km/h'}</td><td>${v===LIM?'100 %':'+'+nf(100*((v/LIM)**2-1))+' %'}</td><td>${v===LIM?'nikdy':nf(passT(v-LIM),1)+' s'}</td></tr>`}).join('')+'</tbody>';
+}
+
+/* ---------- passing ---------- */
+const pass=$('pass');let pg={},sMe=0,rPos=-70,wait=0,clock=0,paused=false,last=0,passRaf=0;
+function drawPass(){
+ const W=pass.clientWidth,H=pass.clientHeight,win=W<520?112:W<900?120:140,px=W/win;
+ const lw=Math.min(60,H*.24),cy=H*.44,ty=cy-lw/2,by=cy+lw/2,cl=Math.max(4.7*px,30);
+ pg={W,H,win,px,lw,cy,cl};
+ let posts='';for(let i=-1;i<=win/50+2;i++)posts+=`<g transform="translate(${i*50*px},0)"><rect x="-3" y="${by+lw/2+14}" width="6" height="16" rx="1" fill="#fff"/><rect x="-3" y="${by+lw/2+18}" width="6" height="4" fill="#111"/></g>`;
+ pass.innerHTML=`<rect x="0" y="0" width="${W}" height="${H}" fill="#005c3d"/>
+ <rect x="0" y="${ty-lw/2-10}" width="${W}" height="${lw*2+20}" fill="#2a2d31"/>
+ <line x1="0" x2="${W}" y1="${ty-lw/2-14}" y2="${ty-lw/2-14}" stroke="#b9c0c6" stroke-width="4"/>
+ <line x1="0" x2="${W}" y1="${ty-lw/2-4}" y2="${ty-lw/2-4}" stroke="#fff" stroke-width="3"/>
+ <line x1="0" x2="${W}" y1="${by+lw/2+4}" y2="${by+lw/2+4}" stroke="#fff" stroke-width="3"/>
+ <line id="dash" x1="${-20*px}" x2="${W+20*px}" y1="${cy}" y2="${cy}" stroke="#fff" stroke-width="3" stroke-dasharray="${6*px} ${12*px}"/>
+ <g id="posts">${posts}</g>
+ <rect x="${W/2-50*px}" y="${ty-lw/2-6}" width="${100*px}" height="${lw*2+12}" fill="#ffd400" opacity=".07"/>
+ <line x1="${W/2-50*px}" x2="${W/2-50*px}" y1="${ty-lw/2-6}" y2="${by+lw/2+6}" stroke="#ffd400" stroke-dasharray="4 4" opacity=".7"/>
+ <line x1="${W/2+50*px}" x2="${W/2+50*px}" y1="${ty-lw/2-6}" y2="${by+lw/2+6}" stroke="#ffd400" stroke-dasharray="4 4" opacity=".7"/>
+ <text x="${W/2-50*px+6}" y="${ty-lw/2-22}" fill="#ffe680" stroke="#005c3d" stroke-width="4" style="font-size:13px">−50 m</text>
+ <text x="${W/2+50*px-6}" y="${ty-lw/2-22}" text-anchor="end" fill="#ffe680" stroke="#005c3d" stroke-width="4" style="font-size:13px">+50 m</text>
+ <use href="#car" width="${cl}" height="${cl*22/48}" x="${W/2-cl/2}" y="${by-cl*11/48}" style="color:#f4f5f6"/>
+ <text x="${W/2}" y="${by+lw/2+50}" text-anchor="middle" fill="#fff" stroke="#005c3d" stroke-width="4" style="font-weight:600" id="meLbl">ty</text>
+ <use href="#car" id="oth" width="${cl}" height="${cl*22/48}" y="${ty-cl*11/48}" style="color:#e30613"/>`;
+ paintPass();
+}
+function paintPass(){
+ if(!pg.W)return;const {W,px,cl}=pg;
+ $('dash').setAttribute('stroke-dashoffset',(sMe*px)%(18*px));
+ $('posts').setAttribute('transform',`translate(${-((sMe%50)*px)},0)`);
+ $('oth').setAttribute('x',W/2+rPos*px-cl/2);
+ $('meLbl').textContent=st.me?`ty, ${st.me} km/h`:'ty stojíš';
+}
+function stepPass(n){
+ const dt=Math.min(.1,(n-last)/1000||0);last=n;
+ if(!paused){
+  const half=pg.win/2+8,dv=(st.o-st.me)/3.6;
+  sMe+=st.me/3.6*dt;
+  if(wait>0){wait-=dt}else{rPos+=dv*dt;if(rPos>-50&&rPos<50)clock+=dt;if(rPos>half){wait=1.2;rPos=-half;clock=0}}
+  paintPass();$('clock').textContent=nf(clock,1)+' s';
+ }
+ passRaf=requestAnimationFrame(stepPass);
+}
+function renderPass(){
+ if(st.o<=st.me)st.o=st.me+5;
+ const o=$('vOther');o.min=Math.max(100,st.me+5);o.value=st.o;$('vOtherOut').textContent=st.o+' km/h';
+ for(const b of document.querySelectorAll('#me .chip'))b.setAttribute('aria-pressed',+b.dataset.v===st.me);
+ const dv=st.o-st.me,t=passT(dv);
+ $('passSec').textContent=nf(t,1)+' s';
+ $('passTitle').textContent=st.me?`Auto na ${st.o} tě míjí celých ${nf(t,0)} sekund`:`Když stojíš, auto na ${st.o} je pryč za ${nf(t,1)} s`;
+ $('passLead').textContent=st.me?`Když jedeš ${st.me}, rychlejší auto se k tobě přibližuje jen rozdílem rychlostí. Pohled shora, kamera jede s tebou, čas běží skutečně.`:`Pro srovnání: stojíš u krajnice a auto kolem tebe projede plnou rychlostí. Pohled shora, čas běží skutečně.`;
+ $('relV').textContent=dv+' km/h';
+ $('relTxt').textContent=`Vůči tobě se pohybuje ${rel(dv)}. Za každou minutu se od tebe vzdálí o ${nf(dv/60*1000)} m.`;
+ paintPass();
+}
+const passRo=new ResizeObserver(drawPass);passRo.observe(pass);
+
+/* ---------- driver's view (three.js) ---------- */
+const gl=$('pov3'),ui=$('povUi'),ux=ui.getContext('2d'),pv={W:0,H:0};
+let cS=0,cZ=-110,cWait=0,cPaused=reduce,cLast=0,cVis=false,cRaf=0,paintPov=()=>{};
+function mirrorRects(W,H){
+ const rw=Math.min(260,Math.max(120,W*.26)),rh=rw*.3,sw=Math.min(190,Math.max(92,W*.17)),sh=sw*.6;
+ return {r:[Math.round(W*.58-rw/2),Math.round(H*.06),Math.round(rw),Math.round(rh)],s:[Math.round(Math.max(8,W*.015)),Math.round(H*.56),Math.round(sw),Math.round(sh)]};
+}
+function urr(x,y,w,h,r){ux.beginPath();ux.roundRect?ux.roundRect(x,y,w,h,r):ux.rect(x,y,w,h)}
+function drawUi(){
+ const {W,H}=pv,d=devicePixelRatio||1;ui.width=Math.round(W*d);ui.height=Math.round(H*d);ux.setTransform(d,0,0,d,0,0);ux.clearRect(0,0,W,H);
+ const ink='#15171a';ux.fillStyle=ink;
+ ux.beginPath();ux.moveTo(0,0);ux.lineTo(W,0);ux.lineTo(W,H*.04);ux.quadraticCurveTo(W/2,H*.1,0,H*.04);ux.fill();
+ ux.beginPath();[[W*.11,0],[W*.17,0],[W*.065,H*.8],[0,H*.8],[0,H*.66]].forEach(([x,y],i)=>i?ux.lineTo(x,y):ux.moveTo(x,y));ux.fill();
+ const g=ux.createLinearGradient(0,H*.72,0,H);g.addColorStop(0,'#2a2e33');g.addColorStop(.12,'#1c1f23');g.addColorStop(1,'#121416');
+ ux.beginPath();ux.moveTo(0,H);ux.lineTo(0,H*.8);ux.quadraticCurveTo(W*.5,H*.7,W,H*.8);ux.lineTo(W,H);ux.fillStyle=g;ux.fill();
+ ux.strokeStyle='#0a0b0d';ux.lineWidth=Math.max(10,H*.05);ux.beginPath();ux.arc(W*.5,H*1.14,H*.37,Math.PI*1.08,Math.PI*1.92);ux.stroke();
+ ux.textAlign='center';ux.fillStyle='#e8f0ff';ux.font=`700 ${Math.max(20,H*.08)}px "Barlow Condensed",sans-serif`;ux.fillText('130',W*.5,H*.9);
+ ux.font=`500 ${Math.max(12,H*.032)}px Barlow,sans-serif`;ux.fillStyle='#9aa3ad';ux.fillText('km/h',W*.5,H*.95);
+ const {r,s}=mirrorRects(W,H);
+ ux.fillStyle='#0f1113';ux.fillRect(r[0]+r[2]/2-3,0,6,r[1]);
+ for(const [x,y,w,h] of [r,s]){urr(x-5,y-5,w+10,h+10,h*.35);ux.fillStyle='#0f1113';ux.fill()}
+ ux.globalCompositeOperation='destination-out';for(const [x,y,w,h] of [r,s]){urr(x,y,w,h,h*.3);ux.fill()}ux.globalCompositeOperation='source-over';
+ ux.save();urr(r[0],r[1],r[2],r[3],r[3]*.3);ux.clip();ux.fillStyle='rgba(22,24,27,.92)';ux.fillRect(r[0],r[1],r[2],r[3]*.13);ux.fillRect(r[0],r[1]+r[3]*.82,r[2],r[3]*.18);ux.restore();
+ for(const [x,y,w,h] of [r,s]){ux.save();urr(x,y,w,h,h*.3);ux.clip();const sg=ux.createLinearGradient(x,y,x+w,y+h);sg.addColorStop(0,'rgba(255,255,255,.16)');sg.addColorStop(.45,'rgba(255,255,255,0)');ux.fillStyle=sg;ux.fillRect(x,y,w,h);ux.restore()}
+}
+function renderPov(){
+ for(const b of document.querySelectorAll('#cvc .chip'))b.setAttribute('aria-pressed',+b.dataset.v===st.cv);
+ const dv=st.cv-130,t=9.2/(dv/3.6);
+ $('povTitle').textContent=`Výhled z auta: tak tě míjí auto na ${st.cv}`;
+ $('povLead').textContent=`Jedeš 130 a auto na ${st.cv} se k tobě blíží o ${dv} km/h. Dlouho jen roste ve zpětném a bočním zrcátku, pak na ${nf(t,1)} s zmizí v mrtvém úhlu a vedle tebe a vynoří se vlevo před tebou. Čas běží skutečně.`;
+}
+if(window.THREE){
+ const T=THREE;
+ const renderer=new T.WebGLRenderer({canvas:gl,antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+ renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+ const scene=new T.Scene();
+ const ctex=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t};
+ const grad=(stops)=>ctex(4,512,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);stops.forEach(([p,col])=>g.addColorStop(p,col));c.fillStyle=g;c.fillRect(0,0,w,h)});
+ scene.background=grad([[0,'#5f9cd3'],[.44,'#d6e8f3'],[1,'#d6e8f3']]);
+ scene.fog=new T.Fog(0xd6e8f3,140,1100);
+ const env=new T.Scene();env.add(new T.Mesh(new T.SphereGeometry(50,32,16),new T.MeshBasicMaterial({map:grad([[0,'#4f8fd0'],[.48,'#eef6fb'],[.52,'#8c968a'],[1,'#3d4a33']]),side:T.BackSide})));
+ const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromScene(env,.01).texture;
+ scene.add(new T.HemisphereLight(0xdcecff,0x4d6a34,.55));
+ const sun=new T.DirectionalLight(0xfff1dc,1.7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+ Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:60});sun.shadow.bias=-.0004;scene.add(sun,sun.target);
+ const M=o=>new T.MeshStandardMaterial(Object.assign({side:T.DoubleSide},o));
+ const paint=new T.MeshPhysicalMaterial({color:0xb00b17,metalness:.3,roughness:.32,clearcoat:1,clearcoatRoughness:.06,side:T.DoubleSide});
+ const glass=new T.MeshPhysicalMaterial({color:0x0b1016,metalness:.85,roughness:.05,clearcoat:1,side:T.DoubleSide});
+ const black=M({color:0x111214,roughness:.6}),tyre=M({color:0x151617,roughness:.92}),rim=M({color:0xc9cdd2,metalness:1,roughness:.2}),dark=M({color:0x34373c,metalness:.6,roughness:.4});
+ const tail=M({color:0x3a0000,emissive:0xff1508,emissiveIntensity:2.4}),head=M({color:0xffffff,emissive:0xfff4d6,emissiveIntensity:1.8}),plate=M({color:0xf0f0f0,roughness:.5});
+ const white=M({color:0xf2f2f2,roughness:.6});
+ let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+ /* world */
+ const flat=(geo,mat,x,y,z)=>{const m=new T.Mesh(geo,mat);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;scene.add(m);return m};
+ flat(new T.PlaneGeometry(4000,4000),M({color:0x6a9444,roughness:1}),0,-.02,0);
+ const asph=ctex(256,256,(c,w,h)=>{c.fillStyle='#53575c';c.fillRect(0,0,w,h);for(let i=0;i<6000;i++){const v=rnd()<.5?40+rnd()*35:105+rnd()*60;c.fillStyle=`rgba(${v|0},${v|0},${(v+4)|0},.35)`;c.fillRect(rnd()*w,rnd()*h,1+rnd()*1.5,1+rnd()*1.5)}});
+ asph.wrapS=asph.wrapT=T.RepeatWrapping;asph.repeat.set(11.4/4,2000/4);asph.anisotropy=renderer.capabilities.getMaxAnisotropy();
+ flat(new T.PlaneGeometry(11.4,2000),M({map:asph,roughness:.95}),-1.5,0,0);
+ for(const x of [-5.62,1.87])flat(new T.PlaneGeometry(.15,2000),white,x,.012,0);
+ const dashes=new T.Group();for(let k=-8;k<60;k++){const m=new T.Mesh(new T.PlaneGeometry(.15,6),white);m.rotation.x=-Math.PI/2;m.position.set(-1.875,.012,-k*18);dashes.add(m)}scene.add(dashes);
+ const bar=new T.Mesh(new T.BoxGeometry(.35,.8,2000),M({color:0xbfc3c6,roughness:.9}));bar.position.set(-6.95,.4,0);bar.receiveShadow=true;scene.add(bar);
+ const posts=new T.Group(),pw=M({color:0xffffff,roughness:.5});
+ for(let k=-4;k<24;k++){const p=new T.Mesh(new T.BoxGeometry(.12,1,.12),pw);p.position.set(3.7,.5,-k*50);const b=new T.Mesh(new T.BoxGeometry(.13,.18,.13),black);b.position.set(3.7,.82,-k*50);posts.add(p,b)}scene.add(posts);
+ const TL=400,tp=[];for(let i=0;i<TL/14;i++)tp.push([-12-rnd()*14,-i*14-rnd()*10,3+rnd()*5],[9+rnd()*14,-i*14-rnd()*10,3+rnd()*5]);
+ const tAll=[];for(const c of [-1,0,1,2])for(const [x,z,h] of tp)tAll.push([x,z-c*TL+TL,h]);
+ const trunk=new T.InstancedMesh(new T.CylinderGeometry(.14,.2,1,6),M({color:0x5a4330,roughness:1}),tAll.length);
+ const crown=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),M({color:0x3f6e2c,roughness:.95,flatShading:true}),tAll.length);
+ const o3=new T.Object3D();tAll.forEach(([x,z,h],i)=>{o3.position.set(x,h*.25,z);o3.scale.set(1,h*.5,1);o3.updateMatrix();trunk.setMatrixAt(i,o3.matrix);o3.position.set(x,h*.66,z);o3.scale.set(h*.33,h*.42,h*.33);o3.updateMatrix();crown.setMatrixAt(i,o3.matrix)});
+ const trees=new T.Group();trees.add(trunk,crown);scene.add(trees);
+ const hillM=M({color:0x7d9f84,roughness:1,flatShading:true});
+ for(let i=0;i<16;i++){const h=new T.Mesh(new T.SphereGeometry(1,14,8),hillM);const a=i/16*Math.PI*2;h.position.set(Math.cos(a)*820,-25,Math.sin(a)*820);h.scale.set(190+rnd()*140,55+rnd()*55,130);scene.add(h)}
+ /* the passing car: rear bumper at z=0, nose at z=-4.7, x across, y up */
+ const car=new T.Group();
+ const add=(geo,mat,x,y,z,cast=true)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=cast;car.add(m);return m};
+ const side=(sh,depth,bev)=>{const g=new T.ExtrudeGeometry(sh,Object.assign({depth,bevelEnabled:true,curveSegments:24,steps:1},bev));g.rotateY(Math.PI/2);g.translate(-depth/2,0,0);return g};
+ const b=new T.Shape();b.moveTo(0,.34);b.lineTo(.4,.34);b.absarc(.85,.34,.45,Math.PI,0,true);b.lineTo(3.4,.34);b.absarc(3.85,.34,.45,Math.PI,0,true);b.lineTo(4.66,.34);
+ b.quadraticCurveTo(4.76,.36,4.76,.5);b.quadraticCurveTo(4.74,.66,4.62,.74);b.quadraticCurveTo(4.1,.87,3.3,.95);b.lineTo(.5,.99);b.quadraticCurveTo(.05,.98,.02,.8);b.lineTo(0,.34);
+ add(side(b,1.66,{bevelThickness:.08,bevelSize:.06,bevelSegments:4}),paint,0,0,0);
+ const c=new T.Shape();c.moveTo(.55,.95);c.lineTo(3.25,.93);c.quadraticCurveTo(2.75,1.2,2.3,1.4);c.quadraticCurveTo(1.7,1.46,1.1,1.42);c.quadraticCurveTo(.75,1.2,.55,.95);
+ add(side(c,1.34,{bevelThickness:.06,bevelSize:.04,bevelSegments:3}),paint,0,0,0);
+ const pane=pts=>{const s=new T.Shape();pts.forEach(([u,v],i)=>i?s.lineTo(u,v):s.moveTo(u,v));const g=new T.ShapeGeometry(s);g.rotateY(Math.PI/2);return g};
+ const wr=pane([[.8,.99],[1.9,.98],[1.9,1.37],[1.16,1.38]]),wf=pane([[2.0,.98],[3.0,.96],[2.27,1.35],[2.0,1.36]]);
+ for(const x of [-.745,.745]){add(wr,glass,x,0,0,false);add(wf,glass,x,0,0,false)}
+ const quad=(a,b2,c2,d)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([...a,...b2,...c2,...a,...c2,...d],3));g.computeVertexNormals();return g};
+ add(quad([-.64,1.039,-3.176],[.64,1.039,-3.176],[.58,1.424,-2.406],[-.58,1.424,-2.406]),glass,0,0,0,false);
+ add(quad([-.6,1.066,-.581],[.6,1.066,-.581],[.54,1.426,-1.021],[-.54,1.426,-1.021]),glass,0,0,0,false);
+ const B=(w,h,d)=>new T.BoxGeometry(w,h,d);
+ add(B(1.5,.05,.02),tail,0,.84,.075,false);
+ for(const x of [-.66,.66])add(B(.34,.11,.04),tail,x,.84,.065,false);
+ add(B(.52,.12,.02),plate,0,.58,.075,false);
+ add(B(1.8,.17,.1),black,0,.42,.04);
+ for(const x of [-.6,.6])add(B(.42,.07,.05),head,x,.66,-4.79,false);
+ add(B(.8,.16,.04),black,0,.5,-4.83,false);
+ add(B(1.7,.13,.08),black,0,.38,-4.8,false);
+ add(B(.46,.11,.02),plate,0,.39,-4.85,false);
+ for(const x of [-1,1]){add(B(.2,.12,.1),paint,x,1.0,-3.05);add(B(.05,.08,.12),black,x*.93,.98,-3.0,false)}
+ const tg=new T.CylinderGeometry(.34,.34,.24,32),rg=new T.CylinderGeometry(.23,.23,.245,24),hg=new T.CylinderGeometry(.07,.07,.25,12),sg=new T.BoxGeometry(.25,.4,.05);
+ for(const g of [tg,rg,hg])g.rotateZ(Math.PI/2);
+ for(const z of [-.85,-3.85])for(const x of [-.8,.8]){add(tg,tyre,x,.34,z);add(rg,dark,x,.34,z,false);add(hg,rim,x,.34,z,false);for(let i=0;i<5;i++){const s=add(sg,rim,x,.34,z,false);s.rotation.x=i*Math.PI*2/5}}
+ const shTex=ctex(128,256,(cc,w,h)=>{const g=cc.createRadialGradient(w/2,h/2,4,w/2,h/2,w/2);g.addColorStop(0,'rgba(0,0,0,.65)');g.addColorStop(1,'rgba(0,0,0,0)');cc.setTransform(1,0,0,h/w,0,0);cc.fillStyle=g;cc.fillRect(0,0,w,w)});
+ const sh=new T.Mesh(new T.PlaneGeometry(2.4,5.6),new T.MeshBasicMaterial({map:shTex,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(0,.016,-2.35);car.add(sh);
+ scene.add(car);
+ /* my own flank, seen only in the side mirror */
+ const mine=new T.Mesh(new T.BoxGeometry(.04,.66,4.6),new T.MeshPhysicalMaterial({color:0xdadee2,metalness:.6,roughness:.3,clearcoat:1,side:T.DoubleSide}));mine.position.set(-.93,.68,.1);mine.layers.set(1);scene.add(mine);
+ const seen=new Set();scene.traverse(o=>{const m=o.material;if(m&&!seen.has(m)){seen.add(m);m.color&&m.color.convertSRGBToLinear();m.emissive&&m.emissive.convertSRGBToLinear()}});scene.fog.color.convertSRGBToLinear();
+ const cam=new T.PerspectiveCamera(50,1,.1,2500);cam.position.set(-.4,1.2,0);cam.rotation.x=-.06;
+ const camR=new T.PerspectiveCamera(10,3,.5,2500);camR.position.set(0,1.28,-.5);camR.lookAt(0,1.02,60);
+ const camS=new T.PerspectiveCamera(24,1.6,.05,2500);camS.position.set(-1.02,1.05,-.6);camS.lookAt(-7.4,.8,30);camS.layers.enable(1);
+ const rtR=new T.WebGLRenderTarget(2,2),rtS=new T.WebGLRenderTarget(2,2),ui3=new T.Scene(),oc=new T.OrthographicCamera(0,1,1,0,-1,1);
+ const mk=rt=>{const m=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:rt.texture,toneMapped:true,depthTest:false,side:T.DoubleSide}));ui3.add(m);return m};
+ const pR=mk(rtR),pS=mk(rtS);
+ const place=(p,rt,[x,y,w,h])=>{const pr=renderer.getPixelRatio();rt.setSize(Math.round(w*pr),Math.round(h*pr));p.position.set(x+w/2,pv.H-y-h/2,0);p.scale.set(-w,h,1)};
+ let rects=null;
+ const sizePov=()=>{const r=gl.getBoundingClientRect();pv.W=r.width;pv.H=r.height;if(!pv.W)return;renderer.setSize(pv.W,pv.H,false);
+  cam.aspect=pv.W/pv.H;cam.fov=2*Math.atan(Math.tan(39*Math.PI/180)/cam.aspect)*180/Math.PI;cam.updateProjectionMatrix();
+  rects=mirrorRects(pv.W,pv.H);camR.aspect=rects.r[2]/rects.r[3];camS.aspect=rects.s[2]/rects.s[3];camR.updateProjectionMatrix();camS.updateProjectionMatrix();oc.right=pv.W;oc.top=pv.H;oc.updateProjectionMatrix();place(pR,rtR,rects.r);place(pS,rtS,rects.s);drawUi();paintPov()};
+ paintPov=()=>{
+  if(!pv.W||!rects)return;const {W,H}=pv;
+  dashes.position.z=cS%18;posts.position.z=cS%50;trees.position.z=cS%TL;asph.offset.y=(cS/4)%1;
+  car.position.set(-3.75,0,-cZ);
+  sun.position.set(car.position.x+9,16,car.position.z-7);sun.target.position.set(car.position.x,0,car.position.z-2.35);
+  renderer.shadowMap.needsUpdate=true;
+  renderer.setRenderTarget(rtR);renderer.render(scene,camR);renderer.setRenderTarget(rtS);renderer.render(scene,camS);renderer.setRenderTarget(null);
+  renderer.render(scene,cam);renderer.autoClear=false;renderer.render(ui3,oc);renderer.autoClear=true;
+ };
+ const povRo=new ResizeObserver(sizePov);povRo.observe(gl);
+}else{
+ $('povFig').insertAdjacentHTML('beforeend','<p style="position:absolute;inset:auto 16px 16px;color:#fff">3D pohled se nepodařilo načíst. Zkus stránku obnovit.</p>');
+}
+function povStep(n){
+ const dt=Math.min(.1,(n-cLast)/1000||0);cLast=n;
+ if(!cPaused){cS+=130/3.6*dt;if(cWait>0)cWait-=dt;else{cZ+=(st.cv-130)/3.6*dt;if(cZ>170){cZ=-110;cWait=1}}paintPov()}
+ cRaf=cVis?requestAnimationFrame(povStep):0;
+}
+const povIo=new IntersectionObserver(es=>{cVis=es[0].isIntersecting;if(cVis&&!cRaf){cLast=performance.now();cRaf=requestAnimationFrame(povStep)}});povIo.observe(gl);
+$('cvc').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.cv=+b.dataset.v;cZ=-110;cWait=.5;renderPov();paintPov();save()});
+$('povPause').addEventListener('click',e=>{cPaused=!cPaused;e.target.textContent=cPaused?'Pokračovat':'Pozastavit'});
+if(reduce){cZ=8;$('povPause').textContent='Přehrát'}
+renderPov();
+
+/* ---------- footer: version + theme ---------- */
+const ver=$('ver');if(ver.textContent.startsWith('__'))ver.textContent='local';else ver.textContent='v'+ver.textContent;
+const setTheme=t=>{if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;for(const b of document.querySelectorAll('.theme button'))b.setAttribute('aria-pressed',b.dataset.t===(t||'system'));try{localStorage.setItem('theme',t||'system')}catch(e){}};
+let th='system';try{th=localStorage.getItem('theme')||'system'}catch(e){}setTheme(th);
+document.querySelector('.theme').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTheme(b.dataset.t)});
+document.fonts&&document.fonts.ready.then(()=>{if(pv.W)drawUi()});
+
+/* ---------- events ---------- */
+$('vFast').addEventListener('input',e=>{st.v=+e.target.value;renderTop();drawRace();save()});
+$('vFast').addEventListener('change',()=>runRace());
+$('dist').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.d=+b.dataset.d;renderTop();drawRace();runRace();save()});
+$('replay').addEventListener('click',runRace);
+$('me').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.me=+b.dataset.v;rPos=-pg.win/2-8;clock=0;renderPass();save()});
+$('vOther').addEventListener('input',e=>{st.o=+e.target.value;renderPass();save()});
+$('pause').addEventListener('click',e=>{paused=!paused;e.target.textContent=paused?'Pokračovat':'Pozastavit'});
+
+renderTop();renderPass();runRace();
+if(reduce){paused=true;$('pause').textContent='Přehrát'}
+rPos=-60;passRaf=requestAnimationFrame(n=>{last=n;stepPass(n)});
+}
+</script>
+</body>
+</html>
